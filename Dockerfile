@@ -7,7 +7,12 @@ USER root
 # --no-install-recommends avoids pulling an extra mail server in with cron.
 # Upgrade first so Debian fixes in the Arabold base (Chromium, apt, zlib,
 # linux-libc-dev) land in this image. The base tag is :latest and is not rebuilt here.
-RUN apt-get update && \
+# DEBIAN_REFRESH is part of the upgrade command so a new date rebuilds that
+# layer. The 26 November image cached the upgrade from before Chromium
+# 156.0.8078.114 reached trixie on 27 November.
+ARG DEBIAN_REFRESH=2026-12-01
+RUN echo "debian refresh ${DEBIAN_REFRESH}" && \
+    apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends bash jq cron inotify-tools && \
     apt-get clean && \
